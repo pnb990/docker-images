@@ -200,7 +200,7 @@ them needs, instead of a feature that a new variant could forget:
   | Script | Does |
   |---|---|
   | `post-create.sh` | checks the worktree links, sets up `XDG_RUNTIME_DIR` and the Claude Code volume, checks the submodules out, then sources `.devcontainer/project-install.sh` when the repository has one |
-  | `post-start.sh` | in a library, clones the coding rules and moves them to the commit its workflows call (RG27 of soft-lib/coding-rules) |
+  | `post-start.sh` | in a library, clones the coding rules and moves them to the commit its workflows call (RG27 of soft-lib/coding-rules), then sources `.devcontainer/project-start.sh` when the repository has one (a service to start at every start, the container having no init) |
   | `check-git-worktree.sh` | fails on an absolute worktree link, saying what to run on the host |
   | `persist-claude-config.sh` | keeps the Claude Code login in the `claude-code-config` volume |
 
