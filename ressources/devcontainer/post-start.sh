@@ -11,6 +11,10 @@
 # commit at every start, so a pull that bumps the pin is followed. A project
 # holds them as a submodule, which post-create.sh checks out: nothing to do
 # here.
+#
+# A repository's own steps, such as starting a service the container has no
+# init to start, go in .devcontainer/project-start.sh, sourced at the end when
+# it exists: it can use log/step, and the cwd is the workspace.
 
 set -e
 
@@ -32,4 +36,8 @@ else
     log "no workflow calls soft-lib/coding-rules: nothing to do"
 fi
 
+if [ -f "$WORKSPACE_DIR/.devcontainer/project-start.sh" ]; then
+    # shellcheck source=/dev/null
+    . "$WORKSPACE_DIR/.devcontainer/project-start.sh"
+fi
 log "done."
