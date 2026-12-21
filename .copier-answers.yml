@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 Pierre-Noel Bouteville <pnb990@gmail.com>
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Written by copier: the template and the answers this repository was
+# generated from. Change an answer with `copier update --data <key>=<value>`
+# rather than here.
+_commit: v2.8.0.0
+_src_path: ssh://forgejo@gitbtv.ddns.net:443/soft-lib/copier-library.git
+build: ./tests/check_images_uptodate.sh
+checkout_submodules: []
+ci_tag: 20261029-17a2ec39d535ca85e8177e7aaf85277f85d9bbcc
+copyright: 2026 Pierre-Noel Bouteville <pnb990@gmail.com>
+dev_tag: 20261211-ff8e692bca520f736dce1d51c76c2bba3c936c57
+env_file: false
+extra_extensions: []
+firmware_targets: []
+image: python3
+kind: project
+languages:
+- python
+name: Docker-images
+project_install: false
+publish: []
+rules_sha: 401f4ac5f6fc18bbf7c15ae27471a663a1bbc3c3
