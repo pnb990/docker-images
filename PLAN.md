@@ -24,14 +24,14 @@ published images are behind the projects that consume them.
 ### Consumers have diverged
 
 | Project | Consumes the published image? |
-|---|---|
+| --- | --- |
 | `domo/domo_modbus_stm32` | Yes. CI: `container: image: pnb990/fw-arm-none-eabi-13.2.rel1:ci-latest`. Devcontainer: `FROM …:base-latest`, 12 lines total. |
 | `pnbchrono/app/freertos` | **No.** Its `.devcontainer/fw-arm-none-eabi.Dockerfile` inlines the whole base, 125 lines, and rebuilds a 2.99 GB image locally. |
 
 pnbchrono forked because the central template lagged behind:
 
 | | central template | pnbchrono fork |
-|---|---|---|
+| --- | --- | --- |
 | python tooling | `pipenv` | `uv` |
 | cmake / ninja | absent | present |
 | `dev` variant | does not exist | exists (jlink, openocd, gdb) |
@@ -109,7 +109,8 @@ features:
   uv:             uv.j2
   arm-13.2.rel1:  arm-none-eabi.j2
   forgejo:        forgejo.j2      # nodejs, npm, openssh-client, curl
-  dev:            dev.j2          # jlink, openocd, gdb-multiarch, bear, sudo, user dev
+  dev:            dev.j2          # jlink, openocd, gdb-multiarch, bear, sudo,
+                                  # user dev
 
 images:
   fw-arm-none-eabi-13.2.rel1:
@@ -150,10 +151,10 @@ inheritance. Net result: fewer concepts than today.
 ### Target images
 
 | Image | Variant | Contents |
-|---|---|---|
+| --- | --- | --- |
 | `fw-arm-none-eabi-13.2.rel1` | `base` | debian + locale + make/cmake/ninja + uv + ARM toolchain |
-| | `ci` | ` + nodejs/npm/ssh/curl` |
-| | `dev` | ` + jlink, openocd, gdb-multiarch, bear, user dev` |
+| | `ci` | `+ nodejs/npm/ssh/curl` |
+| | `dev` | `+ jlink, openocd, gdb-multiarch, bear, user dev` |
 | `python3` | `base` / `ci` | debian + locale + uv `[+ nodejs/npm/ssh]` |
 
 ## 4. Phased plan
@@ -193,10 +194,12 @@ pnbchrono commit `b82d95c`? Everything else depends on that answer.
    reads. Today the matrix is hardcoded, so adding a variant means editing it
    by hand.
 4. Verify locally before pushing:
+
    ```bash
    pipenv run python3 ./src/main.py
    docker build -f images/fw-arm-none-eabi-13.2.rel1.ci.Dockerfile .
    ```
+
 5. Keep `reuse lint` green: every new `.j2` needs an SPDX header.
 
 ### Phase 2 — reconnect the consumers (~1 h)
@@ -274,7 +277,7 @@ GitLab / Codeberg Pages) is therefore unavailable as such.
 ### Options surveyed, with their real cost
 
 | Option | What it gives | What it costs |
-|---|---|---|
+| --- | --- | --- |
 | **rsync/ssh to a web server** | doc browsable at a stable URL; only changed files travel (a few kB per run) | a directory + a vhost on the server, and an ssh deploy key as a Forgejo secret. Free if the runner sits on the same host as the web server: a `cp` is enough |
 | **Forgejo generic package registry** | stays inside Forgejo, no new infrastructure, versioned, visible in the Packages tab | 43 MB pushed per run, accumulating; and you still download and untar to read it |
 | **git-pages** (the software behind Codeberg Pages) | the closest thing to real Pages for Forgejo | a separate Go service: container, TOML config, storage backend, and an authorisation scheme based on **DNS TXT records** — the awkward part on a LAN |

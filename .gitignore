@@ -1,13 +1,8 @@
-# SPDX-FileCopyrightText: 2025 Pierre-Noel Bouteville  <pnb990@gmail.com>
+# SPDX-FileCopyrightText: 2026 Pierre-Noel Bouteville <pnb990@gmail.com>
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-*.sw?
-__PYCACHE__/
-*.py[cod]
-*.log
-.DS_Store
-.env
-out/
-.venv/
-
+/build/
+# The environment uv syncs, and the bytecode python writes.
+/.venv/
+__pycache__/

@@ -15,10 +15,10 @@ Layout
 ------
 
 | Path | Role |
-|---|---|
+| --- | --- |
 | `config/default/config.yaml` | what to build: features, images, variants |
 | `ressources/templates/*.j2` | one file per feature, plus the skeleton |
-| `src/main.py` | generator |
+| `src/docker_images/` | generator |
 | `images/*.Dockerfile` | **generated**, committed, consumed by the CI |
 | `.forgejo/workflows/` | build and push, tests, REUSE lint |
 
@@ -79,7 +79,7 @@ The order matters twice:
 Which variant to consume:
 
 | Variant | For |
-|---|---|
+| --- | --- |
 | `base` | build only, no CI plumbing |
 | `ci` | jobs running under the Forgejo runner (node, git, ssh), plus clang 21 (clang-format, clang-tidy) in the C images; every image but `node` also has uv, which the `standard.yaml` checks of soft-lib/coding-rules need |
 | `dev` | devcontainers: probes, debuggers, non-root `dev` user, git >= 2.48, the lifecycle scripts |
@@ -198,7 +198,7 @@ them needs, instead of a feature that a new variant could forget:
   each repository pins, instead of being copied into it:
 
   | Script | Does |
-  |---|---|
+  | --- | --- |
   | `post-create.sh` | checks the worktree links, sets up `XDG_RUNTIME_DIR` and the Claude Code volume, checks the submodules out, then sources `.devcontainer/project-install.sh` when the repository has one |
   | `post-start.sh` | in a library, clones the coding rules and moves them to the commit its workflows call (RG27 of soft-lib/coding-rules), then sources `.devcontainer/project-start.sh` when the repository has one (a service to start at every start, the container having no init) |
   | `check-git-worktree.sh` | fails on an absolute worktree link, saying what to run on the host |
@@ -235,15 +235,15 @@ Requires `uv`, `git` and `docker`.
 
 ```bash
 uv sync                          # create the environment from uv.lock
-uv run python3 ./src/main.py     # regenerate images/
+uv run docker-images             # regenerate images/
 docker build -f images/python3.ci.Dockerfile -t local/python3:ci .
 ```
 
 `images/` is generated but committed, because the build workflow reads it
 directly. Never edit a file in there by hand: regenerate and commit the result.
 
-Two things enforce that. In CI, `python-checks` runs
-`tests/check_images_uptodate.sh` as its test step and fails when the committed
+Two things enforce that. In CI, `checks.yaml` runs
+`tests/check_images_uptodate.sh` as its build step and fails when the committed
 files are not what the generator produces. Locally, an optional hook asks the
 same question before the commit rather than after the push:
 
@@ -267,7 +267,7 @@ Adding a feature or a variant
    matrix of `.forgejo/workflows/build-images.yaml`, right after the variant
    whose layers it extends: one job builds an image's variants in that order,
    in a single builder, so each one reuses the layers of those before it.
-4. `uv run python3 ./src/main.py`, check the diff under `images/`, commit both
+4. `uv run docker-images`, check the diff under `images/`, commit both
    the template and the generated files. With the hook installed, forgetting
    this step stops the commit rather than the CI.
 
@@ -277,7 +277,7 @@ Published tags
 Each build pushes, for one image and one variant:
 
 | Tag | Moves? | For |
-|---|---|---|
+| --- | --- | --- |
 | `<variant>-<date>-<commit>` | no | **what consumers pin** |
 | `<variant>-<commit>` | no | the same image; kept so pins written before the date existed keep resolving |
 | `<variant>-<branch>` | yes | trying a work branch out |
