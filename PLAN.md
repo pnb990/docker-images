@@ -109,7 +109,8 @@ features:
   uv:             uv.j2
   arm-13.2.rel1:  arm-none-eabi.j2
   forgejo:        forgejo.j2      # nodejs, npm, openssh-client, curl
-  dev:            dev.j2          # jlink, openocd, gdb, bear, sudo, user dev
+  dev:            dev.j2          # jlink, openocd, gdb-multiarch, bear, sudo,
+                                  # user dev
 
 images:
   fw-arm-none-eabi-13.2.rel1:
