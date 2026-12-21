@@ -8,10 +8,10 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Python Debugger: Current File",
+            "name": "Generate images/",
             "type": "debugpy",
             "request": "launch",
-            "program": "src/main.py",
+            "module": "docker_images.main",
             "console": "integratedTerminal"
         }
     ]

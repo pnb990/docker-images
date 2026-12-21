@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-#
 # SPDX-FileCopyrightText: 2025 Pierre-Noel Bouteville  <pnb990@gmail.com>
 #
 # SPDX-License-Identifier: BSD-3-Clause
@@ -56,8 +53,9 @@ except ImportError as error:
 def configure_log(level: int | str | None = logging.INFO) -> None:
     """
     Configure logging, color format
-    parameters:
-    - level : logging level name, or verbosity count when given as an int
+
+    Args:
+        level: logging level name, or verbosity count when given as an int
     """
 
     if level is None:

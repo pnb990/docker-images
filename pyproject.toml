@@ -26,9 +26,12 @@ dev = [
     "reuse",
 ]
 
-[tool.uv]
-# Scripts live in src/ and are run directly, there is nothing to install.
-package = false
+[project.scripts]
+docker-images = "docker_images.main:main"
+
+[build-system]
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"
 
 [tool.ruff]
 # The shared settings of soft-lib/coding-rules (RP3): line length, the

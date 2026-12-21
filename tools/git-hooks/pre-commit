@@ -3,10 +3,10 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# Refuses a commit whose images/ does not match what src/main.py produces from
-# ressources/templates/ and config/.
+# Refuses a commit whose images/ does not match what src/docker_images/
+# produces from ressources/templates/ and config/.
 #
-# The same check runs in CI, as the `test:` input of python-checks.yaml. This
+# The same check runs in CI, as the `build:` input of checks.yaml. This
 # hook is not a second implementation of it: it is the same question asked one
 # step earlier, so that a forgotten regeneration costs a re-`git add` instead
 # of a red run and a fixup commit.
@@ -27,19 +27,22 @@ set -eu
 
 cd "$(git rev-parse --show-toplevel)"
 
-status=0
+readonly EXIT_OK=0
+readonly EXIT_FAILURE=1
+
+status=$EXIT_OK
 
 if ! command -v uv > /dev/null 2>&1; then
     echo "pre-commit: uv not found, images/ not verified (CI still will)" >&2
-    status=0
+    status=$EXIT_OK
 else
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
 
-    if ! uv run python3 ./src/main.py -o "$tmp" > "$tmp/.log" 2>&1; then
+    if ! uv run docker-images -o "$tmp" > "$tmp/.log" 2>&1; then
         echo "pre-commit: the generator failed" >&2
         sed 's/^/    /' "$tmp/.log" >&2
-        status=1
+        status=$EXIT_FAILURE
     else
         rm -f "$tmp/.log"
 
@@ -54,7 +57,7 @@ else
 
             if [ "$want" != "$have" ]; then
                 echo "    $name" >&2
-                status=1
+                status=$EXIT_FAILURE
             fi
         done
 
@@ -65,16 +68,16 @@ else
         for name in $staged; do
             if [ ! -f "$tmp/$(basename "$name")" ]; then
                 echo "    $name (no longer generated)" >&2
-                status=1
+                status=$EXIT_FAILURE
             fi
         done
     fi
 fi
 
-if [ "$status" -ne 0 ]; then
+if [ "$status" -ne "$EXIT_OK" ]; then
     echo "" >&2
     echo "pre-commit: images/ does not match the templates." >&2
-    echo "  uv run python3 ./src/main.py && git add images/" >&2
+    echo "  uv run docker-images && git add images/" >&2
     echo "" >&2
 fi
 

@@ -18,7 +18,7 @@ Layout
 | --- | --- |
 | `config/default/config.yaml` | what to build: features, images, variants |
 | `ressources/templates/*.j2` | one file per feature, plus the skeleton |
-| `src/main.py` | generator |
+| `src/docker_images/` | generator |
 | `images/*.Dockerfile` | **generated**, committed, consumed by the CI |
 | `.forgejo/workflows/` | build and push, tests, REUSE lint |
 
@@ -235,15 +235,15 @@ Requires `uv`, `git` and `docker`.
 
 ```bash
 uv sync                          # create the environment from uv.lock
-uv run python3 ./src/main.py     # regenerate images/
+uv run docker-images             # regenerate images/
 docker build -f images/python3.ci.Dockerfile -t local/python3:ci .
 ```
 
 `images/` is generated but committed, because the build workflow reads it
 directly. Never edit a file in there by hand: regenerate and commit the result.
 
-Two things enforce that. In CI, `python-checks` runs
-`tests/check_images_uptodate.sh` as its test step and fails when the committed
+Two things enforce that. In CI, `checks.yaml` runs
+`tests/check_images_uptodate.sh` as its build step and fails when the committed
 files are not what the generator produces. Locally, an optional hook asks the
 same question before the commit rather than after the push:
 
@@ -267,7 +267,7 @@ Adding a feature or a variant
    matrix of `.forgejo/workflows/build-images.yaml`, right after the variant
    whose layers it extends: one job builds an image's variants in that order,
    in a single builder, so each one reuses the layers of those before it.
-4. `uv run python3 ./src/main.py`, check the diff under `images/`, commit both
+4. `uv run docker-images`, check the diff under `images/`, commit both
    the template and the generated files. With the hook installed, forgetting
    this step stops the commit rather than the CI.
 

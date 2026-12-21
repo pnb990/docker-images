@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-#
 # SPDX-FileCopyrightText: 2025 Pierre-Noel Bouteville  <pnb990@gmail.com>
 #
 # SPDX-License-Identifier: BSD-3-Clause
@@ -15,21 +12,33 @@ import logging
 import os
 import sys
 from pathlib import Path
+from typing import Any, cast
 
 from jinja2 import Environment, FileSystemLoader, TemplateNotFound
 
-from config import Config, ConfigError
-from libs_path import add_libs_dir
-from logging_config import configure_log
+from .config import Config, ConfigError
+from .logging_config import configure_log
 
 log = logging.getLogger(__name__)
 
 TEMPLATES_DIR = "ressources/templates"
 
+# Process exit status when the configuration or a Dockerfile is in error
+EXIT_GENERATION_FAILED = 1
 
-def readable_file(prospective_file):
+
+def readable_file(prospective_file: str) -> str:
     """
     argparse readable_file validator
+
+    Args:
+        prospective_file: path given on the command line
+
+    Returns:
+        The path, unchanged
+
+    Raises:
+        argparse.ArgumentTypeError: if it is not a readable file
     """
     if not os.path.isfile(prospective_file):
         raise argparse.ArgumentTypeError(
@@ -42,9 +51,18 @@ def readable_file(prospective_file):
     return prospective_file
 
 
-def output_dir(prospective_dir):
+def output_dir(prospective_dir: str) -> str:
     """
-    argparse output_dir validator
+    argparse output_dir validator, creates the directory when missing
+
+    Args:
+        prospective_dir: path given on the command line
+
+    Returns:
+        The path, unchanged
+
+    Raises:
+        argparse.ArgumentTypeError: if it is not a readable, writable directory
     """
     if not os.path.exists(prospective_dir):
         os.makedirs(prospective_dir)
@@ -63,15 +81,23 @@ def output_dir(prospective_dir):
     return prospective_dir
 
 
-def render_variant(env, config, spec):
+def render_variant(
+    env: Environment, config: Config, spec: dict[str, Any]
+) -> str:
     """
     Render one Dockerfile: the skeleton, then the features in order
+
     Args:
-        env (Environment): jinja environment
-        config (Config): configuration object
-        spec (dict): image_name, variant, base_image and ordered features
+        env: jinja environment
+        config: configuration object
+        spec: image_name, variant, base_image and ordered features
+
     Returns:
-        str: content of the Dockerfile
+        Content of the Dockerfile
+
+    Raises:
+        TemplateNotFound: if a feature or the skeleton template is missing
+        ConfigError: if a feature is not in the configuration
     """
     body = "\n".join(
         env.get_template(config.features[feature]).render()
@@ -85,12 +111,13 @@ def render_variant(env, config, spec):
     return content.rstrip("\n") + "\n"
 
 
-def build_images(config, outdir):
+def build_images(config: Config, outdir: Path) -> None:
     """
-    build images from configuration
+    Build images from configuration
+
     Args:
-        config (Config): configuration object
-        outdir (Path): output directory
+        config: configuration object
+        outdir: output directory
     """
     env = Environment(
         loader=FileSystemLoader(TEMPLATES_DIR),
@@ -122,7 +149,7 @@ def build_images(config, outdir):
                     v_name,
                     error,
                 )
-                sys.exit(1)
+                sys.exit(EXIT_GENERATION_FAILED)
             except ConfigError as error:
                 log.error(
                     "Unknown feature in image:%s variant:%s error:%s",
@@ -130,7 +157,7 @@ def build_images(config, outdir):
                     v_name,
                     error,
                 )
-                sys.exit(1)
+                sys.exit(EXIT_GENERATION_FAILED)
 
             file_name = f"{i_name}.{v_name}.Dockerfile"
             (outdir / file_name).write_text(content, encoding="utf-8")
@@ -150,12 +177,13 @@ def build_images(config, outdir):
         json.dump(images_list, img_list_file, indent=4)
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> None:
     """
-    command line entry
-    """
+    Command line entry
 
-    add_libs_dir(["libs", "libs_ext", "config"])
+    Args:
+        argv: arguments, sys.argv when None
+    """
 
     parser = argparse.ArgumentParser()
 
@@ -184,9 +212,17 @@ def main(argv=None):
     outdir = Path(args.output_dir)
 
     log.info("configuration loading from %s", args.config)
-    config = Config(
-        file=args.config if args.config else os.environ.get("APP_CONFIG_FILE")
+    # -c with no value and no $APP_CONFIG_FILE gives None, which Path rejects
+    # at runtime as before; the type checker cannot see that case.
+    config_file = cast(
+        str,
+        args.config if args.config else os.environ.get("APP_CONFIG_FILE"),
     )
+    try:
+        config = Config(file=config_file)
+    except ConfigError as error:
+        log.error("%s", error)
+        sys.exit(EXIT_GENERATION_FAILED)
     configure_log(level=config.logs.level)
 
     build_images(config, outdir)
