@@ -12,7 +12,7 @@ features:
   # systemd installed but not running, in every image right after locale:
   # the tools a package's units, sysusers and tmpfiles need.
   systemd: "systemd.j2"
-  # git 2.53 from soft-lib/git-backport, in every image right after systemd:
+  # git from trixie-backports, in every image right after systemd:
   # trixie's 2.47 cannot read relative-path worktrees.
   git: "git.j2"
   build: "build.j2"

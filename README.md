@@ -39,11 +39,14 @@ that check units (`systemd-analyze verify`, `systemctl is-enabled`). It costs
 about 20 MB, put everywhere rather than discovered missing project by project.
 Running it as PID 1 is #31.
 
-git is 2.53 from soft-lib/git-backport instead of trixie's 2.47, which cannot
-read relative-path worktrees. The `.deb` files are downloaded and checked
-against sha256 pins, not installed through an apt source: outside the
-server's network the registry asks for a client certificate, and a source
-left in the image would break `apt-get update`. A new git is an image bump.
+git comes from trixie-backports instead of trixie, whose 2.47 cannot read
+relative-path worktrees. The build fails below 2.48, and otherwise takes the
+version backports has that day. The source is removed from the image, so that
+nothing else comes from backports unnoticed; the few libraries git needs from
+there (libcurl's gnutls flavour and libnghttp3 among them) stay installed.
+They clash with trixie's `libcurl4-gnutls-dev` and `libcurl4-openssl-dev`: a
+project that needs one adds the backports source and installs it with
+`-t trixie-backports`.
 
 The two ARM toolchains are two features and two images,
 `fw-arm-none-eabi-13.2.rel1` and `fw-arm-none-eabi-15.3.rel1`, with the same
@@ -190,8 +193,8 @@ why they come last.
 Every variant that runs a devcontainer has `dev`, so it carries what each of
 them needs, instead of a feature that a new variant could forget:
 
-- **git >= 2.48**, built from source into `/usr/local` (Debian trixie ships
-  2.47), for relative worktree links: the devcontainer mounts the parent of
+- **git >= 2.48**, from trixie-backports (Debian trixie ships 2.47), for
+  relative worktree links: the devcontainer mounts the parent of
   the workspace, and only relative links resolve on both sides.
 - **The lifecycle scripts**, from `ressources/devcontainer/` into
   `/usr/local/share/devcontainer/`. They are versioned by the image tag that
