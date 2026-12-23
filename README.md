@@ -37,7 +37,8 @@ as before, but `systemctl`, `systemd-analyze`, `systemd-sysusers` and
 `systemd-tmpfiles` are there, for a package's maintainer scripts and for tests
 that check units (`systemd-analyze verify`, `systemctl is-enabled`). It costs
 about 20 MB, put everywhere rather than discovered missing project by project.
-Running it as PID 1 is #31.
+It is never PID 1: a test that needs it running uses a VM (`debian-pkg`,
+below).
 
 git comes from trixie-backports instead of trixie, whose 2.47 cannot read
 relative-path worktrees. The build fails below 2.48, and otherwise takes the
@@ -156,8 +157,12 @@ The `debian-pkg` image builds and checks Debian packages, for the
 `build-essential` (required by `dpkg-buildpackage` even for an
 `Architecture: all` package), `debhelper`, `dpkg-dev`, `lintian` and
 `autopkgtest` (the package's own `debian/tests/`, run on the installed
-package). A package's own Build-Depends stay out of the image: the job
-installs them from its `debian/control` with `apt-get build-dep -y ./`.
+package). It also installs qemu, for autopkgtest's `qemu` backend: a test that
+needs a service really started runs in a VM with its own systemd, in a
+container given `--device /dev/kvm` and no `--privileged`. The VM's disk image
+is not included, the job downloads it. A package's own Build-Depends stay out
+of the image: the job installs them from its `debian/control` with
+`apt-get build-dep -y ./`.
 The `dev` variant adds
 python, uv and `dev` to `ci`, for the devcontainer of a package written in
 Python.

@@ -47,8 +47,8 @@ features:
   # interpreter, reached through an `idf.py` wrapper. amd64 only.
   xtensa-lx106: "xtensa-lx106.j2"
   # Build and check Debian packages: build-essential, debhelper, dpkg-dev,
-  # lintian, autopkgtest. A package's own Build-Depends are installed by the
-  # job.
+  # lintian, autopkgtest, and qemu for its tests in a VM. A package's own
+  # Build-Depends are installed by the job.
   debpkg: "debpkg.j2"
   # Rust for Cortex-M4F firmware: rustup with a pinned toolchain, the
   # thumbv7em-none-eabihf target, rustfmt, clippy, llvm-tools, flip-link and
