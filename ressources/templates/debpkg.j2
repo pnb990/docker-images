@@ -16,10 +16,18 @@
 # A package's own Build-Depends are not here: the job installs them from its
 # debian/control (`apt-get build-dep -y ./`), which keeps this image generic.
 # devscripts and equivs are left out on purpose, heavy for what they add.
+#
+# qemu is for autopkgtest's `qemu` backend: a test that needs a service really
+# started runs in a VM, which has its own systemd. The container then needs
+# /dev/kvm and nothing else, where systemd as its PID 1 would need
+# --privileged (#31). The VM's disk image is not here: the job that needs it
+# downloads it.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         debhelper \
         dpkg-dev \
         lintian \
         autopkgtest \
+        qemu-system-x86 \
+        qemu-utils \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
