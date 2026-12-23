@@ -100,8 +100,8 @@ RUN BACKPORTS=/etc/apt/sources.list.d/backports.sources \
 # qemu is for autopkgtest's `qemu` backend: a test that needs a service really
 # started runs in a VM, which has its own systemd. The container then needs
 # /dev/kvm and nothing else, where systemd as its PID 1 would need
-# --privileged (#31). The VM's disk image is not here: the job that needs it
-# downloads it.
+# --privileged (#31). autopkgtest-vm does it, and downloads the VM's disk
+# image, which is not here.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         debhelper \
@@ -110,7 +110,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         autopkgtest \
         qemu-system-x86 \
         qemu-utils \
+        ca-certificates \
+        curl \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+COPY ressources/scripts/autopkgtest-vm.sh /usr/local/bin/autopkgtest-vm
+RUN chmod 0755 /usr/local/bin/autopkgtest-vm
 
 # -------------------------------------------------------------------
 # provenance

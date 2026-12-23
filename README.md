@@ -152,20 +152,18 @@ is `setuptools<80`, since the SDK imports `pkg_resources`. The image build
 compiles the SDK's `hello_world`, so a broken chain is never pushed.
 Espressif publishes the toolchain for x86 only: the image is amd64-only.
 
-The `debian-pkg` image builds and checks Debian packages, for the
-`deb-build` workflow of soft-lib/ci. Its `debpkg` feature installs
-`build-essential` (required by `dpkg-buildpackage` even for an
-`Architecture: all` package), `debhelper`, `dpkg-dev`, `lintian` and
-`autopkgtest` (the package's own `debian/tests/`, run on the installed
-package). It also installs qemu, for autopkgtest's `qemu` backend: a test that
-needs a service really started runs in a VM with its own systemd, in a
-container given `--device /dev/kvm` and no `--privileged`. The VM's disk image
-is not included, the job downloads it. A package's own Build-Depends stay out
-of the image: the job installs them from its `debian/control` with
-`apt-get build-dep -y ./`.
-The `dev` variant adds
-python, uv and `dev` to `ci`, for the devcontainer of a package written in
-Python.
+The `debian-pkg` image builds and checks Debian packages, for the `deb-build`
+workflow of soft-lib/ci. Its `debpkg` feature installs `build-essential`
+(required by `dpkg-buildpackage` even for an `Architecture: all` package),
+`debhelper`, `dpkg-dev`, `lintian` and `autopkgtest` (the package's own
+`debian/tests/`, run on the installed package). It also installs qemu, for
+autopkgtest's `qemu` backend: a test that needs a service really started runs
+in a VM with its own systemd, in a container given `--device /dev/kvm` and no
+`--privileged`. The command `autopkgtest-vm ./*.deb source/` does it; it
+downloads the VM's disk image, which is not included. A package's own
+Build-Depends stay out of the image: the job installs them from its
+`debian/control` with `apt-get build-dep -y ./`. The `dev` variant adds python,
+uv and `dev` to `ci`, for the devcontainer of a package written in Python.
 
 The `fw-rust` image builds Rust firmware for the Cortex-M4F
 (pnbchrono-fw-rust). Its `rust` feature installs rustup from its versioned
